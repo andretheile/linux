@@ -23,3 +23,8 @@
 		bootargs = "console=tty0 console=ttyGS0,115200 rdinit=/init panic=10 loglevel=8 ignore_loglevel g_cdc.host_addr=02:10:5a:01:00:01 g_cdc.dev_addr=02:10:5a:01:00:02";
 	};
 };
+
+/* The touch firmware iOS ships for this board (Z2 GEN_1, apple-z2). */
+&touchscreen {
+	firmware-name = "P101.mtprops";
+};
