@@ -460,8 +460,8 @@ static const struct sgx_variant sgx_a6x = {
 	.bif_mmu_ctrl	= 0,
 	.tables		= false,
 	.irq_completion	= true,
-	/* Initial estimate; refine from HOST_UK_TIMER_CLOCK ticks once booted. */
-	.clock_khz	= 300000,
+	/* Measured live on P101: 5527 ticks in 5.02 s at 300000 -> 330.3 MHz. */
+	.clock_khz	= 330000,
 	.details_entry	= 0x18,
 	.gpu		= "SGX554",
 	.core_id	= SGX_ID_554,
