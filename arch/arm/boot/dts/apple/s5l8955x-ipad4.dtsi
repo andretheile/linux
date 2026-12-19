@@ -140,8 +140,8 @@
 	accelerometer@19 {
 		compatible = "st,lis331dlh-accel";
 		reg = <0x19>;
-		mount-matrix = "1", "0", "0",
-			       "0", "-1", "0",
+		mount-matrix = "0", "-1", "0",
+			       "-1", "0", "0",
 			       "0", "0", "-1";
 	};
 
@@ -252,7 +252,7 @@
 		download-gpios = <&gpio 230 1>;
 		/* Z2F13's calibration slot, as iOS 9 loads it on the iPad 3 (J1). */
 		apple,calibration-address = <0x1000c000>;
-		touchscreen-inverted-y;
+		touchscreen-swapped-x-y;
 		clocks = <&refclk24mhz>;
 	};
 };

@@ -100,7 +100,6 @@
 		reg = <0x0 0x0>;
 		memory-region = <&fb_region>;
 		format = "x8r8g8b8";
-		rotation = <90>;
 		status = "disabled";
 	};
 
