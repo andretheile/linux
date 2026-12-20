@@ -136,7 +136,7 @@
 	 * The Swift CPUs share one performance domain.  opp-level is the
 	 * PMGR slot; the driver checks each frequency against the PLL
 	 * table the firmware left in that slot before it uses it.  Slot 5
-	 * needs SoC boost and a thermal time budget, so it stays off.
+	 * (1,392 MHz) is enabled here with die0/die1 thermal throttling.
 	 */
 	cpu_opp_table: opp-table {
 		compatible = "operating-points-v2";
@@ -160,8 +160,6 @@
 		opp-1392000000 {
 			opp-hz = /bits/ 64 <1392000000>;
 			opp-level = <5>;
-			turbo-mode;
-			status = "disabled";
 		};
 	};
 
