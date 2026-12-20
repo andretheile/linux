@@ -118,6 +118,11 @@ module_param(direct_scanout, bool, 0644);
 MODULE_PARM_DESC(direct_scanout,
 		 "show a flip to a contiguous buffer by moving the display's base, not copying it");
 
+static unsigned int vbi_div = 1;
+module_param(vbi_div, uint, 0644);
+MODULE_PARM_DESC(vbi_div,
+		 "pace flips to every Nth VBI (1 = 60 Hz, 2 = 30 Hz, 3 = 20 Hz; clamped 1..4)");
+
 struct apple_sgx_kms {
 	struct apple_sgx *sgx;
 	struct drm_simple_display_pipe pipe;
@@ -454,6 +459,24 @@ static void sgx_kms_wait_vbi(struct apple_sgx_kms *kms)
 		drm_crtc_vblank_put(&kms->pipe.crtc);
 }
 
+static void sgx_kms_wait_extra_vbi(struct apple_sgx_kms *kms, unsigned int count)
+{
+	bool ref;
+
+	if (!kms->flip_vbi || !count)
+		return;
+	ref = !drm_crtc_vblank_get(&kms->pipe.crtc);
+	while (count--) {
+		unsigned long seq = READ_ONCE(kms->vbi_seq);
+
+		if (!wait_event_timeout(kms->vbi_wq, READ_ONCE(kms->vbi_seq) != seq,
+					msecs_to_jiffies(SGX_KMS_VBI_WAIT_MS) + 1))
+			break;
+	}
+	if (ref)
+		drm_crtc_vblank_put(&kms->pipe.crtc);
+}
+
 static void sgx_kms_wait_frame(struct apple_sgx_kms *kms)
 {
 	u32 h = kms->sgx->fb_h, prev, line, us;
@@ -649,6 +672,8 @@ static void sgx_kms_commit_tail(struct drm_atomic_state *state)
 	for_each_new_crtc_in_state(state, crtc, crtc_state, i) {
 		struct apple_sgx_kms *kms = container_of(crtc, struct apple_sgx_kms, pipe.crtc);
 
+		bool did_flip = kms->flipped || kms->copy_flip;
+
 		/* the layer moved: the event, and the old buffer, once the
 		 * display no longer reads it */
 		if (kms->flipped) {
@@ -658,6 +683,12 @@ static void sgx_kms_commit_tail(struct drm_atomic_state *state)
 		if (kms->copy_flip) {
 			sgx_kms_wait_vbi(kms);
 			kms->copy_flip = false;
+		}
+		if (did_flip) {
+			unsigned int div = clamp(READ_ONCE(vbi_div), 1U, 4U);
+
+			if (div > 1)
+				sgx_kms_wait_extra_vbi(kms, div - 1);
 		}
 	}
 	for_each_new_crtc_in_state(state, crtc, crtc_state, i) {
