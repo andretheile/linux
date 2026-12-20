@@ -14,12 +14,69 @@
  */
 
 #include "s5l8955x.dtsi"
+#include <dt-bindings/thermal/thermal.h>
 
 / {
 	/* m1n1 copies the unit's touch calibration (ADT multi-touch-calibration)
 	 * into this node as apple,z2-cal-blob. */
 	aliases {
 		touchscreen0 = &touchscreen;
+	};
+
+	thermal-zones {
+		die0-thermal {
+			polling-delay = <250>;
+			polling-delay-passive = <250>;
+			thermal-sensors = <&die_temp 0>;
+
+			trips {
+				die0_limit: cpu-limit {
+					temperature = <103000>;
+					hysteresis = <2000>;
+					type = "passive";
+				};
+
+				critical {
+					temperature = <105000>;
+					hysteresis = <0>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&die0_limit>;
+					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+				};
+			};
+		};
+
+		die1-thermal {
+			polling-delay = <250>;
+			polling-delay-passive = <250>;
+			thermal-sensors = <&die_temp 3>;
+
+			trips {
+				die1_limit: cpu-limit {
+					temperature = <103000>;
+					hysteresis = <2000>;
+					type = "passive";
+				};
+
+				critical {
+					temperature = <105000>;
+					hysteresis = <0>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&die1_limit>;
+					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+				};
+			};
+		};
 	};
 };
 
