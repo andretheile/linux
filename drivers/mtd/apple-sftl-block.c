@@ -86,6 +86,10 @@ static bool sftl_offer_discard;
 module_param_named(discard, sftl_offer_discard, bool, 0444);
 MODULE_PARM_DESC(discard, "Offer discard and write native TRIM records on every layout (default: where the layout's FTL is known to replay them)");
 
+static bool sftl_unfenced;
+module_param_named(unfenced, sftl_unfenced, bool, 0444);
+MODULE_PARM_DESC(unfenced, "Allow writing outside existing Linux LwVM partitions for Linux-only repartitioning (default: false)");
+
 /*
  * The blocking queue and this lock keep the preallocated buffer exclusive.
  * The view passes its map: each 4 KiB page is looked up in it, so a request
@@ -755,7 +759,7 @@ static int sftl_disk_probe(struct platform_device *pdev)
 	journal_current = info.sequence == info.journal_sequence;
 	sftl->writable = provider->ops->program_page && !info.read_only &&
 			 journal_current;
-	if (sftl->writable && info.fenced_write) {
+	if (sftl->writable && info.fenced_write && !sftl_unfenced) {
 		u64 media = (u64)info.disk_pages * SFTL_LOGICAL_BYTES;
 
 		if (sftl_init_fence(pdev, sftl, media))
