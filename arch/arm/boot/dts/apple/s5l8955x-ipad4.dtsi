@@ -73,6 +73,7 @@
 	aliases {
 		bluetooth0 = &bluetooth;
 		wifi0 = &wifi;
+		touchscreen0 = &touchscreen;
 	};
 
 	/*
@@ -330,7 +331,7 @@
 	 * As on the iPad 3, the digitizer is portrait and the scanout
 	 * landscape, so x and y are swapped.
 	 */
-	touch@0 {
+	touchscreen: touch@0 {
 		compatible = "apple,z2-multitouch";
 		reg = <0>;
 		spi-max-frequency = <5000000>;
@@ -341,7 +342,8 @@
 		cs-gpios = <&gpio 227 0>;
 		irq-gpios = <&gpio 203 1>;
 		download-gpios = <&gpio 230 1>;
-		touchscreen-swapped-x-y;
+		apple,calibration-address = <0x1000c000>;
+		touchscreen-inverted-y;
 		clocks = <&refclk24mhz>;
 	};
 };
