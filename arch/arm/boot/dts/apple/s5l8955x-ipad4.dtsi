@@ -343,7 +343,7 @@
 		irq-gpios = <&gpio 203 1>;
 		download-gpios = <&gpio 230 1>;
 		apple,calibration-address = <0x1000c000>;
-		touchscreen-inverted-y;
+		touchscreen-swapped-x-y;
 		clocks = <&refclk24mhz>;
 	};
 };
